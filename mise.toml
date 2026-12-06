@@ -1,34 +1,58 @@
 [tools]
-"python" = "3.13.11"
+python = "3.13.11"
+actionlint = "1.7.12"
+shellcheck = "0.11.0"
+gh = "2.83.0"
+"github:nicodes/akros" = "0.0.15"
+gitleaks = "8.30.1"
+
 
 [env]
-"TOOLS_ROOT" = "{{ get_env(name='TOOLS_ROOT', default=config_root ~ '/.ci-tools') }}"
-"GOTOOLCHAIN" = "local"
-"PYTHONDONTWRITEBYTECODE" = "1"
+PYTHONDONTWRITEBYTECODE = "1"
 
-[tasks."unit"]
-run = "python3 \"$TOOLS_ROOT/helpers/verification.py\" test --name unit --artifact .artifacts/build -- mise run _unit"
 
-[tasks."test"]
-run = "python3 \"$TOOLS_ROOT/helpers/verification.py\" session --test unit -- mise run _test-stages"
+[settings]
+task.run_auto_install = false
 
-[tasks."check"]
-run = "python3 \"$TOOLS_ROOT/helpers/verification.py\" session --test unit -- mise run _check-stages"
+[tasks.help]
+description = "List implemented commands"
+run = "printf '%s\\n' 'mise run setup' 'mise run build' 'mise run test' 'mise run check' 'mise run clean'"
 
-[tasks."_unit"]
-run = ["python3 scripts/check_fixture.py"]
-hide = true
+[tasks.setup]
+description = "Install the locked toolchain"
+run = ["mise install --locked", "mise exec -- akros --fetch"]
 
-[tasks."_test-stages"]
-run = [{"task" = "unit"}]
-hide = true
+[tasks.build]
+description = "Check the fixture's Python source"
+run = '''python3 -B -c 'import ast; from pathlib import Path; ast.parse(Path("tests/check_fixture.py").read_text())' '''
 
-[tasks."_check-stages"]
-run = [{task = "lint"}, {task = "unit"}]
-hide = true
+[tasks.test]
+description = "Run the declared checks"
+depends = ["test:lint", "test:unit", "test:security"]
 
-[tasks."clean"]
-run = "python3 \"$TOOLS_ROOT/helpers/clean.py\" --path .artifacts/build --path .artifacts/venv --path target"
+[tasks."test:lint"]
+description = "Check source and workflow configuration"
+run = ["akros check", "actionlint"]
 
-[tasks."lint"]
-run = ["python3 -c 'import ast;from pathlib import Path;[ast.parse(p.read_text(),filename=str(p)) for p in Path(\"scripts\").rglob(\"*.py\")]'"]
+[tasks."test:unit"]
+description = "Verify the Godot fixture manifest and entrypoint"
+run = "python3 -B tests/check_fixture.py"
+
+[tasks."test:security"]
+description = "Scan the checkout"
+run = "gitleaks dir --redact --no-banner --max-target-megabytes=4 ."
+
+
+[tasks.lint]
+run = "mise run test:lint"
+
+[tasks.unit]
+run = "mise run test:unit"
+
+[tasks.check]
+description = "Run setup, build, and the complete checks"
+run = ["mise run setup", "mise run build", "mise run test"]
+
+[tasks.clean]
+description = "Remove declared generated files"
+run = "akros clean .artifacts/build .artifacts/venv target"

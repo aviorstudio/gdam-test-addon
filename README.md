@@ -1,22 +1,15 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 33765f324ad3f2316a50f31a053a2dd03f9ca9f03c39fd7a3b06e919af9668c8 -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 6c5d1f1c685c34d801087882865ee7db1207b3be73457b62e9412416b175c511 -->
 
 # gdam-test-addon
 
-Minimal Godot addon fixture. Its manifest and entrypoint are validated together; runtime integration is exercised by consuming projects.
+This minimal Godot add-on fixture ships an editor plugin manifest and entrypoint. Its consuming projects exercise the installed Godot behavior.
 
-Install [mise](https://mise.jdx.dev/) and run `mise install`, then run `mise run check`. Use `mise tasks ls` to inspect the applicable stages.
-
-For contributor verification, prepare the pinned helper source before running native tasks:
+## Contributor checks
 
 ```sh
-git clone https://github.com/nicodes/tools.git .ci-tools
-git -C .ci-tools checkout --detach 71540eb673ebd47162de3b78bb6ffbf77605d2ab
-mise install
-mise run check
+mise run setup
+mise run build
+mise run test
 ```
 
-Declared tests produce source evidence from the current verification session in `.artifacts/verification`.
-
-## Contributor task interface
-
-Contributor tool versions and task entry points live in the native Mise configuration. Use `mise run lint` for source checks, `mise run test` for the applicable behavioral tests, and `mise run check` for the complete supported gate. `mise run clean` removes declared generated outputs while preserving source, credentials and retained data. This package has no application development service.
+Setup installs the locked tools. Build checks the Python fixture tooling. Tests validate the manifest, plugin version, and local GDScript entrypoint, and scan the checkout. `mise run check` runs all three stages. `mise run clean` removes the declared generated files.
