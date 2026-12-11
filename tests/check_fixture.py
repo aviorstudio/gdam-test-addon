@@ -5,7 +5,7 @@ import re
 
 root = Path(__file__).resolve().parents[1]
 config = configparser.ConfigParser(interpolation=None)
-config.read_string((root / 'plugin.cfg').read_text())
+config.read_string((root / 'addon/plugin.cfg').read_text())
 if config.sections() != ['plugin']:
     raise ValueError('fixture must declare exactly one plugin')
 plugin = {key: value.strip().strip('"') for key, value in config['plugin'].items()}
@@ -16,10 +16,12 @@ if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', plugin['version']):
 script = Path(plugin['script'])
 if script.is_absolute() or len(script.parts) != 1 or script.suffix != '.gd':
     raise ValueError('fixture entrypoint must be a local GDScript file')
-path = root / script
+path = root / 'addon' / script
 if not path.is_file() or path.is_symlink():
     raise ValueError('fixture entrypoint is absent or a symlink')
 source = path.read_text()
 if not source.startswith('@tool\nextends EditorPlugin\n'):
     raise ValueError('fixture must remain an editor plugin')
 print('Fixture manifest and source entrypoint verified; no engine runtime claim')
+if sorted(Path(root / 'package.files').read_text().split()) != sorted(p.name for p in (root / 'addon').iterdir()):
+    raise ValueError('package.files must list the add-on files')
