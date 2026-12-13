@@ -5,3 +5,8 @@ stack = "godot-addon"
 mode = "auto"
 validate_stale = false
 required_checks = ["Build and test"]
+
+[project]
+name = "GDAM"
+kind = "support"
+component = "fixture"
