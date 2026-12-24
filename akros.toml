@@ -13,3 +13,6 @@ required_checks = ["Build and test"]
 name = "GDAM"
 kind = "support"
 component = "fixture"
+
+[workflows]
+ci = "godot-addon"
