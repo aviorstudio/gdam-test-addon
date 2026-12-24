@@ -3,6 +3,9 @@ version = 2
 [[recipes]]
 name = "godot-addon"
 path = "addon"
+[workflows]
+ci = "godot-addon"
+merge = "ci"
 
 [merge]
 mode = "auto"
@@ -13,6 +16,3 @@ required_checks = ["Build and test"]
 name = "GDAM"
 kind = "support"
 component = "fixture"
-
-[workflows]
-ci = "godot-addon"
